@@ -1,962 +1,661 @@
-mysql> CREATE DATABASE E_Commerce;
-Query OK, 1 row affected (0.00 sec)
+mysql> CREATE DATABASE IF NOT EXISTS E_Commerce;
+Query OK, 1 row affected (0.02 sec)
 
 mysql> USE E_Commerce;
 Database changed
 mysql>
-mysql> CREATE TABLE Categories (
+mysql> CREATE TABLE Categories(
     ->     Category_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     Category_name VARCHAR(50) NOT NULL
     -> );
-Query OK, 0 rows affected (0.01 sec)
+Query OK, 0 rows affected (0.06 sec)
 
 mysql>
-mysql> CREATE TABLE Products (
+mysql> CREATE TABLE Products(
     ->     product_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     name VARCHAR(50) NOT NULL,
-    ->     cat_ID INT NOT NULL,
-    ->     price DECIMAL(10, 2) NOT NULL,
+    ->     Category_ID INT NOT NULL,
+    ->     price INT NOT NULL,
     ->     stock_quantity INT NOT NULL,
     ->     date_added DATE NOT NULL,
-    ->     FOREIGN KEY (cat_ID) REFERENCES Categories(Category_ID)
+    ->     FOREIGN KEY (Category_ID) REFERENCES  Categories(Category_ID)
     -> );
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.07 sec)
 
 mysql>
-mysql> CREATE TABLE Customers (
+mysql> CREATE TABLE Customers(
     ->     customers_ID INT AUTO_INCREMENT PRIMARY KEY,
-    ->     name VARCHAR(50) NOT NULL,
-    ->     email VARCHAR(50) UNIQUE NOT NULL,
-    ->     phone_number VARCHAR(20) NOT NULL,
-    ->     address VARCHAR(100) NOT NULL,
+    ->     customer_name VARCHAR(50) NOT NULL,
+    ->     email VARCHAR(50) UNIQUE  NOT NULL,
+    ->     phone_number VARCHAR(15) UNIQUE NOT NULL,
+    ->     address VARCHAR(75) NOT NULL,
     ->     registration_date DATE NOT NULL
     -> );
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.07 sec)
 
 mysql>
-mysql> CREATE TABLE Orders (
+mysql> CREATE TABLE Orders(
     ->     order_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     customers_ID INT NOT NULL,
     ->     orders_date DATE NOT NULL,
-    ->     total_amount DECIMAL(10, 2) NOT NULL,
-    ->     status VARCHAR(50) NOT NULL,
+    ->     total_amount DECIMAL(10,2) NOT NULL,
+    ->     status VARCHAR(30) NOT NULL,
     ->     FOREIGN KEY (customers_ID) REFERENCES Customers(customers_ID)
     -> );
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.07 sec)
 
 mysql>
-mysql> CREATE TABLE Order_Items (
-    ->     order_items_ID INT AUTO_INCREMENT PRIMARY KEY,
+mysql> CREATE TABLE Order_Items(
+    ->     order_item_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     order_ID INT NOT NULL,
     ->     product_ID INT NOT NULL,
     ->     quantity INT NOT NULL,
-    ->     subtotal DECIMAL(10, 2) NOT NULL,
+    ->     subtotal DECIMAL(10,2) NOT NULL,
     ->     FOREIGN KEY (order_ID) REFERENCES Orders(order_ID),
     ->     FOREIGN KEY (product_ID) REFERENCES Products(product_ID)
     -> );
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.08 sec)
 
 mysql>
-mysql> CREATE TABLE Payments (
+mysql> CREATE TABLE Payments(
     ->     payment_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     order_ID INT NOT NULL,
     ->     payment_date DATE NOT NULL,
     ->     payment_method VARCHAR(50) NOT NULL,
-    ->     payment_status VARCHAR(50),
+    ->     payment_status VARCHAR(30) NOT NULL,
     ->     FOREIGN KEY (order_ID) REFERENCES Orders(order_ID)
     -> );
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.07 sec)
 
 mysql>
-mysql> CREATE TABLE Shipping (
+mysql> CREATE TABLE Shipping(
     ->     shipping_ID INT AUTO_INCREMENT PRIMARY KEY,
     ->     order_ID INT NOT NULL,
     ->     shipping_date DATE NOT NULL,
     ->     delivery_date DATE NOT NULL,
-    ->     shipping_status VARCHAR(50) NOT NULL,
+    ->     shipping_status VARCHAR(40) NOT NULL,
     ->     FOREIGN KEY (order_ID) REFERENCES Orders(order_ID)
     -> );
-Query OK, 0 rows affected (0.01 sec)
+Query OK, 0 rows affected (0.06 sec)
 
 mysql>
-mysql> -- CRUD OPERATIONS
-mysql>
-mysql> -- 1. Insert 20 Categories
 mysql> INSERT INTO Categories (Category_name) VALUES
-    -> ('Smartphones'), ('Laptops'), ('Audio & Headphones'), ('Smartwatches'), ('Men Clothing'),
-    -> ('Women Clothing'), ('Footwear'), ('Kitchen Appliances'), ('Home Decor'), ('Furniture'),
-    -> ('Fiction Books'), ('Academic Books'), ('Fitness Equipment'), ('Skincare'), ('Haircare'),
-    -> ('Toys & Games'), ('Stationery'), ('Automotive Accessories'), ('Pet Supplies'), ('Groceries');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+    -> ('Electronics'),('Clothing'),('Books'),('Home Appliances'),('Sports'),
+    -> ('Beauty'),('Toys'),('Grocery'),('Furniture'),('Stationery');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 2. Insert 20 Products
-mysql> INSERT INTO Products (name, cat_ID, price, stock_quantity, date_added) VALUES
-    -> ('Galaxy S24', 1, 74999.00, 25, '2026-01-10'),
-    -> ('MacBook Air M3', 2, 114900.00, 15, '2026-01-12'),
-    -> ('Sony WH-1000XM5', 3, 29990.00, 40, '2026-01-15'),
-    -> ('Apple Watch Series 9', 4, 41900.00, 30, '2026-01-18'),
-    -> ('Cotton Formal Shirt', 5, 1499.00, 100, '2026-01-20'),
-    -> ('Silk Saree', 6, 4500.00, 50, '2026-01-22'),
-    -> ('Running Shoes', 7, 3299.00, 60, '2026-01-25'),
-    -> ('Air Fryer 4L', 8, 5499.00, 35, '2026-02-01'),
-    -> ('Ceramic Vase Set', 9, 1299.00, 45, '2026-02-03'),
-    -> ('Ergonomic Office Chair', 10, 8999.00, 20, '2026-02-05'),
-    -> ('The Alchemist', 11, 350.00, 120, '2026-02-08'),
-    -> ('Database System Concepts', 12, 850.00, 80, '2026-02-10'),
-    -> ('Adjustable Dumbbell Set', 13, 2499.00, 40, '2026-02-12'),
-    -> ('Vitamin C Serum', 14, 599.00, 90, '2026-02-15'),
-    -> ('Argan Oil Shampoo', 15, 450.00, 85, '2026-02-18'),
-    -> ('Wooden Chess Board', 16, 999.00, 55, '2026-02-20'),
-    -> ('Fountain Pen Set', 17, 750.00, 70, '2026-02-22'),
-    -> ('Car Vacuum Cleaner', 18, 1899.00, 30, '2026-02-25'),
-    -> ('Dog Chew Toy', 19, 399.00, 110, '2026-02-28'),
-    -> ('Organic Green Tea', 20, 299.00, 150, '2026-03-01');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+mysql> INSERT INTO Products (name, Category_ID, price, stock_quantity, date_added) VALUES
+    -> ('Smartphone', 1, 15000, 50, '2026-01-10'),
+    -> ('Laptop', 1, 45000, 20, '2026-01-15'),
+    -> ('T-Shirt', 2, 500, 200, '2026-02-01'),
+    -> ('Jeans', 2, 1200, 120, '2026-02-05'),
+    -> ('Novel Book', 3, 300, 150, '2026-02-20'),
+    -> ('Mixer Grinder', 4, 3000, 40, '2026-03-01'),
+    -> ('Football', 5, 800, 80, '2026-03-12'),
+    -> ('Face Cream', 6, 450, 100, '2026-03-25'),
+    -> ('Toy Car', 7, 350, 90, '2026-04-02'),
+    -> ('Rice 5kg', 8, 400, 300, '2026-04-10');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 3. Insert 20 Customers
-mysql> INSERT INTO Customers (name, email, phone_number, address, registration_date) VALUES
-    -> ('Aarav Patel', 'aarav.patel@example.com', '+919876543201', '12 Park Colony, Jamnagar, Gujarat', '2025-11-01'),
-    -> ('Diya Sharma', 'diya.sharma@example.com', '+919876543202', '45 CG Road, Ahmedabad, Gujarat', '2025-11-05'),
-    -> ('Rohan Verma', 'rohan.verma@example.com', '+919876543203', '78 Bandra West, Mumbai, Maharashtra', '2025-11-10'),
-    -> ('Ananya Nair', 'ananya.nair@example.com', '+919876543204', '23 Indiranagar, Bengaluru, Karnataka', '2025-11-12'),
-    -> ('Kabir Singh', 'kabir.singh@example.com', '+919876543205', '90 Connaught Place, New Delhi, Delhi', '2025-11-15'),
-    -> ('Meera Joshi', 'meera.joshi@example.com', '+919876543206', '34 Alkapuri, Vadodara, Gujarat', '2025-11-18'),
-    -> ('Vikram Mehta', 'vikram.mehta@example.com', '+919876543207', '56 Vesu, Surat, Gujarat', '2025-11-20'),
-    -> ('Priya Iyer', 'priya.iyer@example.com', '+919876543208', '11 Adyar, Chennai, Tamil Nadu', '2025-11-25'),
-    -> ('Arjun Reddy', 'arjun.reddy@example.com', '+919876543209', '88 Jubilee Hills, Hyderabad, Telangana', '2025-12-01'),
-    -> ('Sneha Kulkarni', 'sneha.k@example.com', '+919876543210', '67 Koregaon Park, Pune, Maharashtra', '2025-12-05'),
-    -> ('Devansh Shah', 'devansh.shah@example.com', '+919876543211', '19 Kalawad Road, Rajkot, Gujarat', '2025-12-10'),
-    -> ('Kavya Menon', 'kavya.menon@example.com', '+919876543212', '42 MG Road, Kochi, Kerala', '2025-12-15'),
-    -> ('Aditya Rao', 'aditya.rao@example.com', '+919876543213', '15 Salt Lake, Kolkata, West Bengal', '2025-12-20'),
-    -> ('Neha Gupta', 'neha.gupta@example.com', '+919876543214', '29 Malviya Nagar, Jaipur, Rajasthan', '2025-12-25'),
-    -> ('Siddharth Jain', 'sid.jain@example.com', '+919876543215', '73 Vijay Nagar, Indore, Madhya Pradesh', '2026-01-02'),
-    -> ('Pooja Desai', 'pooja.desai@example.com', '+919876543216', '81 Ranjit Nagar, Jamnagar, Gujarat', '2026-01-05'),
-    -> ('Manish Tiwari', 'manish.t@example.com', '+919876543217', '50 Gomti Nagar, Lucknow, Uttar Pradesh', '2026-01-08'),
-    -> ('Riya Chatterjee', 'riya.c@example.com', '+919876543218', '33 Ballygunge, Kolkata, West Bengal', '2026-01-12'),
-    -> ('Karan Malhotra', 'karan.m@example.com', '+919876543219', '64 Sector 17, Chandigarh', '2026-01-15'),
-    -> ('Nandini Bose', 'nandini.b@example.com', '+919876543220', '27 Civil Lines, Nagpur, Maharashtra', '2026-01-18');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+mysql> INSERT INTO Customers (customer_name, email, phone_number, address, registration_date) VALUES
+    -> ('Rahul Sharma', 'rahul@example.com', '9876543210', 'Delhi', '2026-05-01'),
+    -> ('Priya Patel', 'priya@example.com', '9876543211', 'Mumbai', '2026-05-03'),
+    -> ('Amit Verma', 'amit@example.com', '9876543212', 'Delhi', '2026-05-07'),
+    -> ('Sneha Joshi', 'sneha@example.com', '9876543213', 'Pune', '2026-05-12'),
+    -> ('Karan Singh', 'karan@example.com', '9876543214', 'Jaipur', '2026-06-01'),
+    -> ('Neha Gupta', 'neha@example.com', '9876543215', 'Lucknow', '2026-06-10'),
+    -> ('Vikas Yadav', 'vikas@example.com', '9876543216', 'Patna', '2026-06-18'),
+    -> ('Anjali Mehta', 'anjali@example.com', '9876543217', 'Ahmedabad', '2026-07-02'),
+    -> ('Rohit Das', 'rohit@example.com', '9876543218', 'Kolkata', '2026-07-15'),
+    -> ('Pooja Nair', 'pooja@example.com', '9876543219', 'Chennai', '2026-08-01');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 4. Insert 20 Orders
 mysql> INSERT INTO Orders (customers_ID, orders_date, total_amount, status) VALUES
-    -> (1, '2026-10-10', 74999.00, 'Cancelled'),
-    -> (2, '2026-10-15', 114900.00, 'Delivered'),
-    -> (3, '2026-10-20', 29990.00, 'Cancelled'),
-    -> (4, '2026-10-25', 41900.00, 'Delivered'),
-    -> (5, '2026-11-01', 2998.00, 'Delivered'),
-    -> (6, '2026-11-05', 4500.00, 'Cancelled'),
-    -> (7, '2026-11-10', 3299.00, 'Delivered'),
-    -> (8, '2026-11-12', 5499.00, 'Delivered'),
-    -> (9, '2026-11-18', 2598.00, 'Shipped'),
-    -> (10, '2026-11-22', 8999.00, 'Delivered'),
-    -> (11, '2026-11-25', 700.00, 'Cancelled'),
-    -> (12, '2026-11-28', 850.00, 'Delivered'),
-    -> (13, '2026-12-01', 2499.00, 'Shipped'),
-    -> (14, '2026-12-03', 1198.00, 'Confirmed'),
-    -> (15, '2026-12-05', 450.00, 'Delivered'),
-    -> (16, '2026-12-08', 999.00, 'Shipped'),
-    -> (17, '2026-12-10', 1500.00, 'Confirmed'),
-    -> (18, '2026-12-12', 1899.00, 'Pending'),
-    -> (19, '2026-12-14', 798.00, 'Confirmed'),
-    -> (20, '2026-12-15', 598.00, 'Pending');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+    -> (1, '2026-09-01', 15000.00, 'Delivered'),
+    -> (2, '2026-09-05', 1000.00, 'Delivered'),
+    -> (3, '2026-09-10', 900.00, 'Delivered'),
+    -> (4, '2026-09-15', 45000.00, 'Delivered'),
+    -> (5, '2026-10-01', 3000.00, 'Delivered'),
+    -> (6, '2026-10-12', 1600.00, 'Delivered'),
+    -> (7, '2026-11-02', 900.00, 'Delivered'),
+    -> (8, '2026-11-20', 2400.00, 'Shipped'),
+    -> (9, '2026-12-05', 1400.00, 'Shipped'),
+    -> (10, '2026-12-10', 1200.00, 'Processing');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 5. Insert 20 Order_Items
 mysql> INSERT INTO Order_Items (order_ID, product_ID, quantity, subtotal) VALUES
-    -> (1, 1, 1, 74999.00),
-    -> (2, 2, 1, 114900.00),
-    -> (3, 3, 1, 29990.00),
-    -> (4, 4, 1, 41900.00),
-    -> (5, 5, 2, 2998.00),
-    -> (6, 6, 1, 4500.00),
-    -> (7, 7, 1, 3299.00),
-    -> (8, 8, 1, 5499.00),
-    -> (9, 9, 2, 2598.00),
-    -> (10, 10, 1, 8999.00),
-    -> (11, 11, 2, 700.00),
-    -> (12, 12, 1, 850.00),
-    -> (13, 13, 1, 2499.00),
-    -> (14, 14, 2, 1198.00),
-    -> (15, 15, 1, 450.00),
-    -> (16, 16, 1, 999.00),
-    -> (17, 17, 2, 1500.00),
-    -> (18, 18, 1, 1899.00),
-    -> (19, 19, 2, 798.00),
-    -> (20, 20, 2, 598.00);
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+    -> (1, 1, 1, 15000.00),
+    -> (2, 3, 2, 1000.00),
+    -> (3, 5, 3, 900.00),
+    -> (4, 2, 1, 45000.00),
+    -> (5, 6, 1, 3000.00),
+    -> (6, 7, 2, 1600.00),
+    -> (7, 8, 2, 900.00),
+    -> (8, 4, 2, 2400.00),
+    -> (9, 9, 4, 1400.00),
+    -> (10, 10, 3, 1200.00);
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 6. Insert 20 Payments
 mysql> INSERT INTO Payments (order_ID, payment_date, payment_method, payment_status) VALUES
-    -> (1, '2026-10-10', 'Credit Card', 'Refunded'),
-    -> (2, '2026-10-15', 'UPI', 'Completed'),
-    -> (3, '2026-10-20', 'Debit Card', 'Refunded'),
-    -> (4, '2026-10-25', 'Net Banking', 'Completed'),
-    -> (5, '2026-11-01', 'UPI', 'Completed'),
-    -> (6, '2026-11-05', 'Credit Card', 'Refunded'),
-    -> (7, '2026-11-10', 'UPI', 'Completed'),
-    -> (8, '2026-11-12', 'Debit Card', 'Completed'),
-    -> (9, '2026-11-18', 'UPI', 'Completed'),
-    -> (10, '2026-11-22', 'Credit Card', 'Completed'),
-    -> (11, '2026-11-25', 'UPI', 'Failed'),
-    -> (12, '2026-11-28', 'Cash on Delivery', 'Completed'),
-    -> (13, '2026-12-01', 'UPI', 'Completed'),
-    -> (14, '2026-12-03', 'Debit Card', 'Completed'),
-    -> (15, '2026-12-05', 'UPI', 'Completed'),
-    -> (16, '2026-12-08', 'Net Banking', 'Completed'),
-    -> (17, '2026-12-10', 'UPI', 'Completed'),
-    -> (18, '2026-12-12', 'Cash on Delivery', 'Pending'),
-    -> (19, '2026-12-14', 'UPI', 'Completed'),
-    -> (20, '2026-12-15', 'Credit Card', 'Pending');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+    -> (1, '2026-09-01', 'UPI', 'Paid'),
+    -> (2, '2026-09-05', 'Credit Card', 'Paid'),
+    -> (3, '2026-09-10', 'Cash on Delivery', 'Paid'),
+    -> (4, '2026-09-15', 'Net Banking', 'Paid'),
+    -> (5, '2026-10-01', 'UPI', 'Paid'),
+    -> (6, '2026-10-12', 'Debit Card', 'Paid'),
+    -> (7, '2026-11-02', 'UPI', 'Paid'),
+    -> (8, '2026-11-20', 'Credit Card', 'Paid'),
+    -> (9, '2026-12-05', 'Cash on Delivery', 'Pending'),
+    -> (10, '2026-12-10', 'UPI', 'Paid');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql> -- 7. Insert 20 Shipping Records
 mysql> INSERT INTO Shipping (order_ID, shipping_date, delivery_date, shipping_status) VALUES
-    -> (1, '2026-10-11', '2026-10-14', 'Cancelled'),
-    -> (2, '2026-10-16', '2026-10-19', 'Delivered'),
-    -> (3, '2026-10-21', '2026-10-24', 'Cancelled'),
-    -> (4, '2026-10-26', '2026-10-29', 'Delivered'),
-    -> (5, '2026-11-02', '2026-11-05', 'Delivered'),
-    -> (6, '2026-11-06', '2026-11-09', 'Cancelled'),
-    -> (7, '2026-11-11', '2026-11-14', 'Delivered'),
-    -> (8, '2026-11-13', '2026-11-16', 'Delivered'),
-    -> (9, '2026-11-19', '2026-11-23', 'In Transit'),
-    -> (10, '2026-11-23', '2026-11-26', 'Delivered'),
-    -> (11, '2026-11-26', '2026-11-29', 'Cancelled'),
-    -> (12, '2026-11-29', '2026-12-02', 'Delivered'),
-    -> (13, '2026-12-02', '2026-12-06', 'In Transit'),
-    -> (14, '2026-12-04', '2026-12-08', 'Processing'),
-    -> (15, '2026-12-06', '2026-12-09', 'Delivered'),
-    -> (16, '2026-12-09', '2026-12-13', 'In Transit'),
-    -> (17, '2026-12-11', '2026-12-15', 'Processing'),
-    -> (18, '2026-12-13', '2026-12-18', 'Pending'),
-    -> (19, '2026-12-15', '2026-12-19', 'Processing'),
-    -> (20, '2026-12-16', '2026-12-20', 'Pending');
-Query OK, 20 rows affected (0.00 sec)
-Records: 20  Duplicates: 0  Warnings: 0
+    -> (1, '2026-09-02', '2026-09-05', 'Delivered'),
+    -> (2, '2026-09-06', '2026-09-09', 'Delivered'),
+    -> (3, '2026-09-11', '2026-09-14', 'Delivered'),
+    -> (4, '2026-09-16', '2026-09-20', 'Delivered'),
+    -> (5, '2026-10-02', '2026-10-05', 'Delivered'),
+    -> (6, '2026-10-13', '2026-10-16', 'Delivered'),
+    -> (7, '2026-11-03', '2026-11-06', 'Delivered'),
+    -> (8, '2026-11-21', '2026-12-18', 'In Transit'),
+    -> (9, '2026-12-06', '2026-12-20', 'In Transit'),
+    -> (10, '2026-12-11', '2026-12-22', 'Packed');
+Query OK, 10 rows affected (0.01 sec)
+Records: 10  Duplicates: 0  Warnings: 0
 
 mysql>
-mysql>
-mysql>
-mysql> -- ==========================================
-mysql> -- 2. Use SQL Clauses (WHERE, HAVING, LIMIT)
-mysql> -- ==========================================
-mysql>
-mysql> -- Find all orders placed in the last 6 months
-mysql> SELECT *
-    -> FROM Orders
-    -> WHERE orders_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH);
-+----------+--------------+-------------+--------------+-----------+
-| order_ID | customers_ID | orders_date | total_amount | status    |
-+----------+--------------+-------------+--------------+-----------+
-|        1 |            1 | 2026-10-10  |     74999.00 | Cancelled |
-|        2 |            2 | 2026-10-15  |    114900.00 | Delivered |
-|        3 |            3 | 2026-10-20  |     29990.00 | Cancelled |
-|        4 |            4 | 2026-10-25  |     41900.00 | Delivered |
-|        5 |            5 | 2026-11-01  |      2998.00 | Delivered |
-|        6 |            6 | 2026-11-05  |      4500.00 | Cancelled |
-|        7 |            7 | 2026-11-10  |      3299.00 | Delivered |
-|        8 |            8 | 2026-11-12  |      5499.00 | Delivered |
-|        9 |            9 | 2026-11-18  |      2598.00 | Shipped   |
-|       10 |           10 | 2026-11-22  |      8999.00 | Delivered |
-|       11 |           11 | 2026-11-25  |       700.00 | Cancelled |
-|       12 |           12 | 2026-11-28  |       850.00 | Delivered |
-|       13 |           13 | 2026-12-01  |      2499.00 | Shipped   |
-|       14 |           14 | 2026-12-03  |      1198.00 | Confirmed |
-|       15 |           15 | 2026-12-05  |       450.00 | Delivered |
-|       16 |           16 | 2026-12-08  |       999.00 | Shipped   |
-|       17 |           17 | 2026-12-10  |      1500.00 | Confirmed |
-|       18 |           18 | 2026-12-12  |      1899.00 | Pending   |
-|       19 |           19 | 2026-12-14  |       798.00 | Confirmed |
-|       20 |           20 | 2026-12-15  |       598.00 | Pending   |
-+----------+--------------+-------------+--------------+-----------+
-20 rows in set (0.00 sec)
+mysql> UPDATE Products SET stock_quantity=45000 WHERE product_ID=10;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> DELETE FROM Payments WHERE order_ID IN (SELECT order_ID FROM Orders
+    -> WHERE orders_date < DATE_SUB(CURDATE(), INTERVAL 1 MONTH));
+Query OK, 7 rows affected (0.02 sec)
 
 mysql>
-mysql> -- Get the top 5 highest-priced products
-mysql> SELECT *
-    -> FROM Products
-    -> ORDER BY price DESC
-    -> LIMIT 5;
-+------------+------------------------+--------+-----------+----------------+------------+
-| product_ID | name                   | cat_ID | price     | stock_quantity | date_added |
-+------------+------------------------+--------+-----------+----------------+------------+
-|          2 | MacBook Air M3         |      2 | 114900.00 |             15 | 2026-01-12 |
-|          1 | Galaxy S24             |      1 |  74999.00 |             25 | 2026-01-10 |
-|          4 | Apple Watch Series 9   |      4 |  41900.00 |             30 | 2026-01-18 |
-|          3 | Sony WH-1000XM5        |      3 |  29990.00 |             40 | 2026-01-15 |
-|         10 | Ergonomic Office Chair |     10 |   8999.00 |             20 | 2026-02-05 |
-+------------+------------------------+--------+-----------+----------------+------------+
+mysql> -- 2. SQL Clauses
+mysql>
+mysql> SELECT * FROM Orders WHERE orders_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH);
++----------+--------------+-------------+--------------+------------+
+| order_ID | customers_ID | orders_date | total_amount | status     |
++----------+--------------+-------------+--------------+------------+
+|        1 |            1 | 2026-09-01  |     15000.00 | Delivered  |
+|        2 |            2 | 2026-09-05  |      1000.00 | Delivered  |
+|        3 |            3 | 2026-09-10  |       900.00 | Delivered  |
+|        4 |            4 | 2026-09-15  |     45000.00 | Delivered  |
+|        5 |            5 | 2026-10-01  |      3000.00 | Delivered  |
+|        6 |            6 | 2026-10-12  |      1600.00 | Delivered  |
+|        7 |            7 | 2026-11-02  |       900.00 | Delivered  |
+|        8 |            8 | 2026-11-20  |      2400.00 | Shipped    |
+|        9 |            9 | 2026-12-05  |      1400.00 | Shipped    |
+|       10 |           10 | 2026-12-10  |      1200.00 | Processing |
++----------+--------------+-------------+--------------+------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Products ORDER BY price DESC LIMIT 5;
++------------+---------------+-------------+-------+----------------+------------+
+| product_ID | name          | Category_ID | price | stock_quantity | date_added |
++------------+---------------+-------------+-------+----------------+------------+
+|          2 | Laptop        |           1 | 45000 |             20 | 2026-01-15 |
+|          1 | Smartphone    |           1 | 15000 |             50 | 2026-01-10 |
+|          6 | Mixer Grinder |           4 |  3000 |             40 | 2026-03-01 |
+|          4 | Jeans         |           2 |  1200 |            120 | 2026-02-05 |
+|          7 | Football      |           5 |   800 |             80 | 2026-03-12 |
++------------+---------------+-------------+-------+----------------+------------+
 5 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Find customers who have placed more than 3 orders
-mysql> SELECT c.customers_ID, c.name, COUNT(o.order_ID) AS total_orders
-    -> FROM Customers c
+mysql> SELECT c.customers_ID, c.customer_name, COUNT(o.order_ID) AS total_orders FROM Customers c
     -> JOIN Orders o ON c.customers_ID = o.customers_ID
-    -> GROUP BY c.customers_ID, c.name
+    -> GROUP BY c.customers_ID, c.customer_name
     -> HAVING COUNT(o.order_ID) > 3;
+Empty set (0.03 sec)
+
+mysql>
+mysql> -- 3. SQL Operators
+mysql>
+mysql> SELECT o.* FROM Orders o JOIN Payments p ON o.order_ID = p.order_ID
+    -> WHERE o.status = 'Pending' AND p.payment_status = 'Paid';
 Empty set (0.00 sec)
 
 mysql>
-mysql>
-mysql> -- ==========================================
-mysql> -- 3. Apply SQL Operators (AND, OR, NOT)
-mysql> -- ==========================================
-mysql>
-mysql> -- Get all orders where status = 'Pending' AND payment_status = 'Paid'
-mysql> -- (Note: Your sample data uses 'Completed', so you can swap 'Paid' for 'Completed' to see results)
-mysql> SELECT o.*
-    -> FROM Orders o
-    -> JOIN Payments p ON o.order_ID = p.order_ID
-    -> WHERE o.status = 'Pending'
-    ->   AND p.payment_status = 'Paid';
+mysql> SELECT * FROM Products WHERE stock_quantity= 0 ;
 Empty set (0.00 sec)
 
 mysql>
-mysql> -- Find all products that are NOT out of stock
-mysql> SELECT *
-    -> FROM Products
-    -> WHERE NOT stock_quantity = 0;
-+------------+--------------------------+--------+-----------+----------------+------------+
-| product_ID | name                     | cat_ID | price     | stock_quantity | date_added |
-+------------+--------------------------+--------+-----------+----------------+------------+
-|          1 | Galaxy S24               |      1 |  74999.00 |             25 | 2026-01-10 |
-|          2 | MacBook Air M3           |      2 | 114900.00 |             15 | 2026-01-12 |
-|          3 | Sony WH-1000XM5          |      3 |  29990.00 |             40 | 2026-01-15 |
-|          4 | Apple Watch Series 9     |      4 |  41900.00 |             30 | 2026-01-18 |
-|          5 | Cotton Formal Shirt      |      5 |   1499.00 |            100 | 2026-01-20 |
-|          6 | Silk Saree               |      6 |   4500.00 |             50 | 2026-01-22 |
-|          7 | Running Shoes            |      7 |   3299.00 |             60 | 2026-01-25 |
-|          8 | Air Fryer 4L             |      8 |   5499.00 |             35 | 2026-02-01 |
-|          9 | Ceramic Vase Set         |      9 |   1299.00 |             45 | 2026-02-03 |
-|         10 | Ergonomic Office Chair   |     10 |   8999.00 |             20 | 2026-02-05 |
-|         11 | The Alchemist            |     11 |    350.00 |            120 | 2026-02-08 |
-|         12 | Database System Concepts |     12 |    850.00 |             80 | 2026-02-10 |
-|         13 | Adjustable Dumbbell Set  |     13 |   2499.00 |             40 | 2026-02-12 |
-|         14 | Vitamin C Serum          |     14 |    599.00 |             90 | 2026-02-15 |
-|         15 | Argan Oil Shampoo        |     15 |    450.00 |             85 | 2026-02-18 |
-|         16 | Wooden Chess Board       |     16 |    999.00 |             55 | 2026-02-20 |
-|         17 | Fountain Pen Set         |     17 |    750.00 |             70 | 2026-02-22 |
-|         18 | Car Vacuum Cleaner       |     18 |   1899.00 |             30 | 2026-02-25 |
-|         19 | Dog Chew Toy             |     19 |    399.00 |            110 | 2026-02-28 |
-|         20 | Organic Green Tea        |     20 |    299.00 |            150 | 2026-03-01 |
-+------------+--------------------------+--------+-----------+----------------+------------+
-20 rows in set (0.00 sec)
+mysql> SELECT DISTINCT c.* FROM Customers c
+    -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID
+    -> WHERE YEAR(c.registration_date) > 2022 OR o.total_amount > 10000;
++--------------+---------------+--------------------+--------------+-----------+-------------------+
+| customers_ID | customer_name | email              | phone_number | address   | registration_date |
++--------------+---------------+--------------------+--------------+-----------+-------------------+
+|            1 | Rahul Sharma  | rahul@example.com  | 9876543210   | Delhi     | 2026-05-01        |
+|            2 | Priya Patel   | priya@example.com  | 9876543211   | Mumbai    | 2026-05-03        |
+|            3 | Amit Verma    | amit@example.com   | 9876543212   | Delhi     | 2026-05-07        |
+|            4 | Sneha Joshi   | sneha@example.com  | 9876543213   | Pune      | 2026-05-12        |
+|            5 | Karan Singh   | karan@example.com  | 9876543214   | Jaipur    | 2026-06-01        |
+|            6 | Neha Gupta    | neha@example.com   | 9876543215   | Lucknow   | 2026-06-10        |
+|            7 | Vikas Yadav   | vikas@example.com  | 9876543216   | Patna     | 2026-06-18        |
+|            8 | Anjali Mehta  | anjali@example.com | 9876543217   | Ahmedabad | 2026-07-02        |
+|            9 | Rohit Das     | rohit@example.com  | 9876543218   | Kolkata   | 2026-07-15        |
+|           10 | Pooja Nair    | pooja@example.com  | 9876543219   | Chennai   | 2026-08-01        |
++--------------+---------------+--------------------+--------------+-----------+-------------------+
+10 rows in set (0.02 sec)
 
 mysql>
-mysql> -- Retrieve customers who registered after 2022 OR have made purchases above ₹10,000
-mysql> SELECT DISTINCT c.*
+mysql> -- 4. Grouping Data
+mysql>
+mysql> SELECT * FROM Products ORDER BY price DESC;
++------------+---------------+-------------+-------+----------------+------------+
+| product_ID | name          | Category_ID | price | stock_quantity | date_added |
++------------+---------------+-------------+-------+----------------+------------+
+|          2 | Laptop        |           1 | 45000 |             20 | 2026-01-15 |
+|          1 | Smartphone    |           1 | 15000 |             50 | 2026-01-10 |
+|          6 | Mixer Grinder |           4 |  3000 |             40 | 2026-03-01 |
+|          4 | Jeans         |           2 |  1200 |            120 | 2026-02-05 |
+|          7 | Football      |           5 |   800 |             80 | 2026-03-12 |
+|          3 | T-Shirt       |           2 |   500 |            200 | 2026-02-01 |
+|          8 | Face Cream    |           6 |   450 |            100 | 2026-03-25 |
+|         10 | Rice 5kg      |           8 |   400 |          45000 | 2026-04-10 |
+|          9 | Toy Car       |           7 |   350 |             90 | 2026-04-02 |
+|          5 | Novel Book    |           3 |   300 |            150 | 2026-02-20 |
++------------+---------------+-------------+-------+----------------+------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT c.customers_ID, c.customer_name, COUNT(o.order_ID) AS order_count
     -> FROM Customers c
     -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID
-    -> WHERE YEAR(c.registration_date) > 2022
-    ->    OR o.total_amount > 10000;
-+--------------+-----------------+--------------------------+---------------+----------------------------------------+-------------------+
-| customers_ID | name            | email                    | phone_number  | address                                | registration_date |
-+--------------+-----------------+--------------------------+---------------+----------------------------------------+-------------------+
-|            1 | Aarav Patel     | aarav.patel@example.com  | +919876543201 | 12 Park Colony, Jamnagar, Gujarat      | 2025-11-01        |
-|            2 | Diya Sharma     | diya.sharma@example.com  | +919876543202 | 45 CG Road, Ahmedabad, Gujarat         | 2025-11-05        |
-|            3 | Rohan Verma     | rohan.verma@example.com  | +919876543203 | 78 Bandra West, Mumbai, Maharashtra    | 2025-11-10        |
-|            4 | Ananya Nair     | ananya.nair@example.com  | +919876543204 | 23 Indiranagar, Bengaluru, Karnataka   | 2025-11-12        |
-|            5 | Kabir Singh     | kabir.singh@example.com  | +919876543205 | 90 Connaught Place, New Delhi, Delhi   | 2025-11-15        |
-|            6 | Meera Joshi     | meera.joshi@example.com  | +919876543206 | 34 Alkapuri, Vadodara, Gujarat         | 2025-11-18        |
-|            7 | Vikram Mehta    | vikram.mehta@example.com | +919876543207 | 56 Vesu, Surat, Gujarat                | 2025-11-20        |
-|            8 | Priya Iyer      | priya.iyer@example.com   | +919876543208 | 11 Adyar, Chennai, Tamil Nadu          | 2025-11-25        |
-|            9 | Arjun Reddy     | arjun.reddy@example.com  | +919876543209 | 88 Jubilee Hills, Hyderabad, Telangana | 2025-12-01        |
-|           10 | Sneha Kulkarni  | sneha.k@example.com      | +919876543210 | 67 Koregaon Park, Pune, Maharashtra    | 2025-12-05        |
-|           11 | Devansh Shah    | devansh.shah@example.com | +919876543211 | 19 Kalawad Road, Rajkot, Gujarat       | 2025-12-10        |
-|           12 | Kavya Menon     | kavya.menon@example.com  | +919876543212 | 42 MG Road, Kochi, Kerala              | 2025-12-15        |
-|           13 | Aditya Rao      | aditya.rao@example.com   | +919876543213 | 15 Salt Lake, Kolkata, West Bengal     | 2025-12-20        |
-|           14 | Neha Gupta      | neha.gupta@example.com   | +919876543214 | 29 Malviya Nagar, Jaipur, Rajasthan    | 2025-12-25        |
-|           15 | Siddharth Jain  | sid.jain@example.com     | +919876543215 | 73 Vijay Nagar, Indore, Madhya Pradesh | 2026-01-02        |
-|           16 | Pooja Desai     | pooja.desai@example.com  | +919876543216 | 81 Ranjit Nagar, Jamnagar, Gujarat     | 2026-01-05        |
-|           17 | Manish Tiwari   | manish.t@example.com     | +919876543217 | 50 Gomti Nagar, Lucknow, Uttar Pradesh | 2026-01-08        |
-|           18 | Riya Chatterjee | riya.c@example.com       | +919876543218 | 33 Ballygunge, Kolkata, West Bengal    | 2026-01-12        |
-|           19 | Karan Malhotra  | karan.m@example.com      | +919876543219 | 64 Sector 17, Chandigarh               | 2026-01-15        |
-|           20 | Nandini Bose    | nandini.b@example.com    | +919876543220 | 27 Civil Lines, Nagpur, Maharashtra    | 2026-01-18        |
-+--------------+-----------------+--------------------------+---------------+----------------------------------------+-------------------+
-20 rows in set (0.00 sec)
-
-mysql>
-mysql>
-mysql> -- ==========================================
-mysql> -- 4. Sorting & Grouping Data (ORDER BY, GROUP BY)
-mysql> -- ==========================================
-mysql>
-mysql> -- List all products sorted by price in descending order
-mysql> SELECT *
-    -> FROM Products
-    -> ORDER BY price DESC;
-+------------+--------------------------+--------+-----------+----------------+------------+
-| product_ID | name                     | cat_ID | price     | stock_quantity | date_added |
-+------------+--------------------------+--------+-----------+----------------+------------+
-|          2 | MacBook Air M3           |      2 | 114900.00 |             15 | 2026-01-12 |
-|          1 | Galaxy S24               |      1 |  74999.00 |             25 | 2026-01-10 |
-|          4 | Apple Watch Series 9     |      4 |  41900.00 |             30 | 2026-01-18 |
-|          3 | Sony WH-1000XM5          |      3 |  29990.00 |             40 | 2026-01-15 |
-|         10 | Ergonomic Office Chair   |     10 |   8999.00 |             20 | 2026-02-05 |
-|          8 | Air Fryer 4L             |      8 |   5499.00 |             35 | 2026-02-01 |
-|          6 | Silk Saree               |      6 |   4500.00 |             50 | 2026-01-22 |
-|          7 | Running Shoes            |      7 |   3299.00 |             60 | 2026-01-25 |
-|         13 | Adjustable Dumbbell Set  |     13 |   2499.00 |             40 | 2026-02-12 |
-|         18 | Car Vacuum Cleaner       |     18 |   1899.00 |             30 | 2026-02-25 |
-|          5 | Cotton Formal Shirt      |      5 |   1499.00 |            100 | 2026-01-20 |
-|          9 | Ceramic Vase Set         |      9 |   1299.00 |             45 | 2026-02-03 |
-|         16 | Wooden Chess Board       |     16 |    999.00 |             55 | 2026-02-20 |
-|         12 | Database System Concepts |     12 |    850.00 |             80 | 2026-02-10 |
-|         17 | Fountain Pen Set         |     17 |    750.00 |             70 | 2026-02-22 |
-|         14 | Vitamin C Serum          |     14 |    599.00 |             90 | 2026-02-15 |
-|         15 | Argan Oil Shampoo        |     15 |    450.00 |             85 | 2026-02-18 |
-|         19 | Dog Chew Toy             |     19 |    399.00 |            110 | 2026-02-28 |
-|         11 | The Alchemist            |     11 |    350.00 |            120 | 2026-02-08 |
-|         20 | Organic Green Tea        |     20 |    299.00 |            150 | 2026-03-01 |
-+------------+--------------------------+--------+-----------+----------------+------------+
-20 rows in set (0.00 sec)
-
-mysql>
-mysql> -- Display the number of orders placed by each customer
-mysql> SELECT c.customers_ID, c.name, COUNT(o.order_ID) AS order_count
-    -> FROM Customers c
-    -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID
-    -> GROUP BY c.customers_ID, c.name
+    -> GROUP BY c.customers_ID, c.customer_name
     -> ORDER BY order_count DESC;
-+--------------+-----------------+-------------+
-| customers_ID | name            | order_count |
-+--------------+-----------------+-------------+
-|            1 | Aarav Patel     |           1 |
-|            2 | Diya Sharma     |           1 |
-|            3 | Rohan Verma     |           1 |
-|            4 | Ananya Nair     |           1 |
-|            5 | Kabir Singh     |           1 |
-|            6 | Meera Joshi     |           1 |
-|            7 | Vikram Mehta    |           1 |
-|            8 | Priya Iyer      |           1 |
-|            9 | Arjun Reddy     |           1 |
-|           10 | Sneha Kulkarni  |           1 |
-|           11 | Devansh Shah    |           1 |
-|           12 | Kavya Menon     |           1 |
-|           13 | Aditya Rao      |           1 |
-|           14 | Neha Gupta      |           1 |
-|           15 | Siddharth Jain  |           1 |
-|           16 | Pooja Desai     |           1 |
-|           17 | Manish Tiwari   |           1 |
-|           18 | Riya Chatterjee |           1 |
-|           19 | Karan Malhotra  |           1 |
-|           20 | Nandini Bose    |           1 |
-+--------------+-----------------+-------------+
-20 rows in set (0.00 sec)
++--------------+---------------+-------------+
+| customers_ID | customer_name | order_count |
++--------------+---------------+-------------+
+|            1 | Rahul Sharma  |           1 |
+|            2 | Priya Patel   |           1 |
+|            3 | Amit Verma    |           1 |
+|            4 | Sneha Joshi   |           1 |
+|            5 | Karan Singh   |           1 |
+|            6 | Neha Gupta    |           1 |
+|            7 | Vikas Yadav   |           1 |
+|            8 | Anjali Mehta  |           1 |
+|            9 | Rohit Das     |           1 |
+|           10 | Pooja Nair    |           1 |
++--------------+---------------+-------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Show total revenue generated per category
 mysql> SELECT cat.Category_ID, cat.Category_name, COALESCE(SUM(oi.subtotal), 0) AS category_revenue
     -> FROM Categories cat
-    -> LEFT JOIN Products p ON cat.Category_ID = p.cat_ID
+    -> LEFT JOIN Products p ON cat.Category_ID = p.Category_ID
     -> LEFT JOIN Order_Items oi ON p.product_ID = oi.product_ID
     -> GROUP BY cat.Category_ID, cat.Category_name
     -> ORDER BY category_revenue DESC;
-+-------------+------------------------+------------------+
-| Category_ID | Category_name          | category_revenue |
-+-------------+------------------------+------------------+
-|           2 | Laptops                |        114900.00 |
-|           1 | Smartphones            |         74999.00 |
-|           4 | Smartwatches           |         41900.00 |
-|           3 | Audio & Headphones     |         29990.00 |
-|          10 | Furniture              |          8999.00 |
-|           8 | Kitchen Appliances     |          5499.00 |
-|           6 | Women Clothing         |          4500.00 |
-|           7 | Footwear               |          3299.00 |
-|           5 | Men Clothing           |          2998.00 |
-|           9 | Home Decor             |          2598.00 |
-|          13 | Fitness Equipment      |          2499.00 |
-|          18 | Automotive Accessories |          1899.00 |
-|          17 | Stationery             |          1500.00 |
-|          14 | Skincare               |          1198.00 |
-|          16 | Toys & Games           |           999.00 |
-|          12 | Academic Books         |           850.00 |
-|          19 | Pet Supplies           |           798.00 |
-|          11 | Fiction Books          |           700.00 |
-|          20 | Groceries              |           598.00 |
-|          15 | Haircare               |           450.00 |
-+-------------+------------------------+------------------+
-20 rows in set (0.00 sec)
++-------------+-----------------+------------------+
+| Category_ID | Category_name   | category_revenue |
++-------------+-----------------+------------------+
+|           1 | Electronics     |         60000.00 |
+|           2 | Clothing        |          3400.00 |
+|           4 | Home Appliances |          3000.00 |
+|           5 | Sports          |          1600.00 |
+|           7 | Toys            |          1400.00 |
+|           8 | Grocery         |          1200.00 |
+|           3 | Books           |           900.00 |
+|           6 | Beauty          |           900.00 |
+|           9 | Furniture       |             0.00 |
+|          10 | Stationery      |             0.00 |
++-------------+-----------------+------------------+
+10 rows in set (0.00 sec)
 
 mysql>
+mysql> -- 5. Aggregate Funcations
 mysql>
-mysql> -- ==========================================
-mysql> -- 5. Use Aggregate Functions (SUM, AVG, MAX, MIN, COUNT)
-mysql> -- ==========================================
-mysql>
-mysql> -- Find the total revenue generated by the store
-mysql> SELECT SUM(total_amount) AS total_store_revenue
-    -> FROM Orders
-    -> WHERE status != 'Cancelled';
+mysql> SELECT SUM(total_amount) AS total_store_revenue FROM Orders WHERE status != 'Cancelled';
 +---------------------+
 | total_store_revenue |
 +---------------------+
-|           190984.00 |
+|            72400.00 |
 +---------------------+
-1 row in set (0.00 sec)
+1 row in set (0.01 sec)
 
 mysql>
-mysql> -- Identify the most purchased product
-mysql> SELECT p.product_ID, p.name, SUM(oi.quantity) AS total_units_sold
-    -> FROM Products p
+mysql> SELECT p.product_ID, p.name, SUM(oi.quantity) AS total_units_sold FROM Products p
     -> JOIN Order_Items oi ON p.product_ID = oi.product_ID
-    -> GROUP BY p.product_ID, p.name
-    -> ORDER BY total_units_sold DESC
-    -> LIMIT 1;
-+------------+-------------------+------------------+
-| product_ID | name              | total_units_sold |
-+------------+-------------------+------------------+
-|         20 | Organic Green Tea |                2 |
-+------------+-------------------+------------------+
-1 row in set (0.00 sec)
+    -> GROUP BY p.product_ID, p.name ORDER BY total_units_sold DESC LIMIT 1;
++------------+---------+------------------+
+| product_ID | name    | total_units_sold |
++------------+---------+------------------+
+|          9 | Toy Car |                4 |
++------------+---------+------------------+
+1 row in set (0.02 sec)
 
 mysql>
-mysql> -- Calculate the average order value
-mysql> SELECT AVG(total_amount) AS average_order_value
-    -> FROM Orders
-    -> WHERE status != 'Cancelled';
+mysql> SELECT AVG(total_amount) AS average_order_value FROM Orders WHERE status != 'Cancelled';
 +---------------------+
 | average_order_value |
 +---------------------+
-|        11936.500000 |
+|         7240.000000 |
 +---------------------+
 1 row in set (0.00 sec)
 
-mysql> -- ==========================================
-mysql> -- 6. Establish Primary & Foreign Key Relationships
-mysql> -- ==========================================
 mysql>
+mysql> -- 6. Relationships
 mysql>
-mysql>
-mysql> SELECT TABLE_NAME,
-    ->        COLUMN_NAME,
-    ->        CONSTRAINT_NAME,
-    ->        REFERENCED_TABLE_NAME,
-    ->        REFERENCED_COLUMN_NAME
-    -> FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
-    -> WHERE TABLE_SCHEMA = 'E_Commerce'
-    ->   AND REFERENCED_TABLE_NAME IS NOT NULL;
-+-------------+--------------+--------------------+-----------------------+------------------------+
-| TABLE_NAME  | COLUMN_NAME  | CONSTRAINT_NAME    | REFERENCED_TABLE_NAME | REFERENCED_COLUMN_NAME |
-+-------------+--------------+--------------------+-----------------------+------------------------+
-| order_items | order_ID     | order_items_ibfk_1 | orders                | order_ID               |
-| order_items | product_ID   | order_items_ibfk_2 | products              | product_ID             |
-| orders      | customers_ID | orders_ibfk_1      | customers             | customers_ID           |
-| payments    | order_ID     | payments_ibfk_1    | orders                | order_ID               |
-| products    | cat_ID       | products_ibfk_1    | categories            | Category_ID            |
-| shipping    | order_ID     | shipping_ibfk_1    | orders                | order_ID               |
-+-------------+--------------+--------------------+-----------------------+------------------------+
-6 rows in set (0.00 sec)
+mysql> SELECT o.order_ID, c.customer_name, p.name AS product,
+    -> oi.quantity, o.total_amount, pay.payment_method, pay.payment_status
+    -> FROM Orders o
+    -> JOIN Customers c   ON o.customers_ID = c.customers_ID
+    -> JOIN Order_Items oi ON o.order_ID = oi.order_ID
+    -> JOIN Products p    ON oi.product_ID = p.product_ID
+    -> JOIN Payments pay  ON o.order_ID = pay.order_ID;
++----------+---------------+----------+----------+--------------+------------------+----------------+
+| order_ID | customer_name | product  | quantity | total_amount | payment_method   | payment_status |
++----------+---------------+----------+----------+--------------+------------------+----------------+
+|        8 | Anjali Mehta  | Jeans    |        2 |      2400.00 | Credit Card      | Paid           |
+|        9 | Rohit Das     | Toy Car  |        4 |      1400.00 | Cash on Delivery | Pending        |
+|       10 | Pooja Nair    | Rice 5kg |        3 |      1200.00 | UPI              | Paid           |
++----------+---------------+----------+----------+--------------+------------------+----------------+
+3 rows in set (0.00 sec)
 
 mysql>
+mysql> -- 7. Joins
 mysql>
-mysql> -- ==========================================
-mysql> -- 7. Implement Joins
-mysql> -- ==========================================
-mysql>
-mysql> -- Retrieve a list of products along with their category names using INNER JOIN
 mysql> SELECT p.product_ID, p.name AS product_name, p.price, c.Category_name
     -> FROM Products p
-    -> INNER JOIN Categories c ON p.cat_ID = c.Category_ID;
-+------------+--------------------------+-----------+------------------------+
-| product_ID | product_name             | price     | Category_name          |
-+------------+--------------------------+-----------+------------------------+
-|          1 | Galaxy S24               |  74999.00 | Smartphones            |
-|          2 | MacBook Air M3           | 114900.00 | Laptops                |
-|          3 | Sony WH-1000XM5          |  29990.00 | Audio & Headphones     |
-|          4 | Apple Watch Series 9     |  41900.00 | Smartwatches           |
-|          5 | Cotton Formal Shirt      |   1499.00 | Men Clothing           |
-|          6 | Silk Saree               |   4500.00 | Women Clothing         |
-|          7 | Running Shoes            |   3299.00 | Footwear               |
-|          8 | Air Fryer 4L             |   5499.00 | Kitchen Appliances     |
-|          9 | Ceramic Vase Set         |   1299.00 | Home Decor             |
-|         10 | Ergonomic Office Chair   |   8999.00 | Furniture              |
-|         11 | The Alchemist            |    350.00 | Fiction Books          |
-|         12 | Database System Concepts |    850.00 | Academic Books         |
-|         13 | Adjustable Dumbbell Set  |   2499.00 | Fitness Equipment      |
-|         14 | Vitamin C Serum          |    599.00 | Skincare               |
-|         15 | Argan Oil Shampoo        |    450.00 | Haircare               |
-|         16 | Wooden Chess Board       |    999.00 | Toys & Games           |
-|         17 | Fountain Pen Set         |    750.00 | Stationery             |
-|         18 | Car Vacuum Cleaner       |   1899.00 | Automotive Accessories |
-|         19 | Dog Chew Toy             |    399.00 | Pet Supplies           |
-|         20 | Organic Green Tea        |    299.00 | Groceries              |
-+------------+--------------------------+-----------+------------------------+
-20 rows in set (0.00 sec)
+    -> INNER JOIN Categories c ON p.Category_ID = c.Category_ID;
++------------+---------------+-------+-----------------+
+| product_ID | product_name  | price | Category_name   |
++------------+---------------+-------+-----------------+
+|          1 | Smartphone    | 15000 | Electronics     |
+|          2 | Laptop        | 45000 | Electronics     |
+|          3 | T-Shirt       |   500 | Clothing        |
+|          4 | Jeans         |  1200 | Clothing        |
+|          5 | Novel Book    |   300 | Books           |
+|          6 | Mixer Grinder |  3000 | Home Appliances |
+|          7 | Football      |   800 | Sports          |
+|          8 | Face Cream    |   450 | Beauty          |
+|          9 | Toy Car       |   350 | Toys            |
+|         10 | Rice 5kg      |   400 | Grocery         |
++------------+---------------+-------+-----------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Get all orders with customer details using LEFT JOIN
 mysql> SELECT o.order_ID, o.orders_date, o.total_amount, o.status,
-    ->        c.customers_ID, c.name AS customer_name, c.email, c.phone_number
+    ->        c.customers_ID, c.customer_name, c.email, c.phone_number
     -> FROM Orders o
     -> LEFT JOIN Customers c ON o.customers_ID = c.customers_ID;
-+----------+-------------+--------------+-----------+--------------+-----------------+--------------------------+---------------+
-| order_ID | orders_date | total_amount | status    | customers_ID | customer_name   | email                    | phone_number  |
-+----------+-------------+--------------+-----------+--------------+-----------------+--------------------------+---------------+
-|        1 | 2026-10-10  |     74999.00 | Cancelled |            1 | Aarav Patel     | aarav.patel@example.com  | +919876543201 |
-|        2 | 2026-10-15  |    114900.00 | Delivered |            2 | Diya Sharma     | diya.sharma@example.com  | +919876543202 |
-|        3 | 2026-10-20  |     29990.00 | Cancelled |            3 | Rohan Verma     | rohan.verma@example.com  | +919876543203 |
-|        4 | 2026-10-25  |     41900.00 | Delivered |            4 | Ananya Nair     | ananya.nair@example.com  | +919876543204 |
-|        5 | 2026-11-01  |      2998.00 | Delivered |            5 | Kabir Singh     | kabir.singh@example.com  | +919876543205 |
-|        6 | 2026-11-05  |      4500.00 | Cancelled |            6 | Meera Joshi     | meera.joshi@example.com  | +919876543206 |
-|        7 | 2026-11-10  |      3299.00 | Delivered |            7 | Vikram Mehta    | vikram.mehta@example.com | +919876543207 |
-|        8 | 2026-11-12  |      5499.00 | Delivered |            8 | Priya Iyer      | priya.iyer@example.com   | +919876543208 |
-|        9 | 2026-11-18  |      2598.00 | Shipped   |            9 | Arjun Reddy     | arjun.reddy@example.com  | +919876543209 |
-|       10 | 2026-11-22  |      8999.00 | Delivered |           10 | Sneha Kulkarni  | sneha.k@example.com      | +919876543210 |
-|       11 | 2026-11-25  |       700.00 | Cancelled |           11 | Devansh Shah    | devansh.shah@example.com | +919876543211 |
-|       12 | 2026-11-28  |       850.00 | Delivered |           12 | Kavya Menon     | kavya.menon@example.com  | +919876543212 |
-|       13 | 2026-12-01  |      2499.00 | Shipped   |           13 | Aditya Rao      | aditya.rao@example.com   | +919876543213 |
-|       14 | 2026-12-03  |      1198.00 | Confirmed |           14 | Neha Gupta      | neha.gupta@example.com   | +919876543214 |
-|       15 | 2026-12-05  |       450.00 | Delivered |           15 | Siddharth Jain  | sid.jain@example.com     | +919876543215 |
-|       16 | 2026-12-08  |       999.00 | Shipped   |           16 | Pooja Desai     | pooja.desai@example.com  | +919876543216 |
-|       17 | 2026-12-10  |      1500.00 | Confirmed |           17 | Manish Tiwari   | manish.t@example.com     | +919876543217 |
-|       18 | 2026-12-12  |      1899.00 | Pending   |           18 | Riya Chatterjee | riya.c@example.com       | +919876543218 |
-|       19 | 2026-12-14  |       798.00 | Confirmed |           19 | Karan Malhotra  | karan.m@example.com      | +919876543219 |
-|       20 | 2026-12-15  |       598.00 | Pending   |           20 | Nandini Bose    | nandini.b@example.com    | +919876543220 |
-+----------+-------------+--------------+-----------+--------------+-----------------+--------------------------+---------------+
-20 rows in set (0.00 sec)
++----------+-------------+--------------+------------+--------------+---------------+--------------------+--------------+
+| order_ID | orders_date | total_amount | status     | customers_ID | customer_name | email              | phone_number |
++----------+-------------+--------------+------------+--------------+---------------+--------------------+--------------+
+|        1 | 2026-09-01  |     15000.00 | Delivered  |            1 | Rahul Sharma  | rahul@example.com  | 9876543210   |
+|        2 | 2026-09-05  |      1000.00 | Delivered  |            2 | Priya Patel   | priya@example.com  | 9876543211   |
+|        3 | 2026-09-10  |       900.00 | Delivered  |            3 | Amit Verma    | amit@example.com   | 9876543212   |
+|        4 | 2026-09-15  |     45000.00 | Delivered  |            4 | Sneha Joshi   | sneha@example.com  | 9876543213   |
+|        5 | 2026-10-01  |      3000.00 | Delivered  |            5 | Karan Singh   | karan@example.com  | 9876543214   |
+|        6 | 2026-10-12  |      1600.00 | Delivered  |            6 | Neha Gupta    | neha@example.com   | 9876543215   |
+|        7 | 2026-11-02  |       900.00 | Delivered  |            7 | Vikas Yadav   | vikas@example.com  | 9876543216   |
+|        8 | 2026-11-20  |      2400.00 | Shipped    |            8 | Anjali Mehta  | anjali@example.com | 9876543217   |
+|        9 | 2026-12-05  |      1400.00 | Shipped    |            9 | Rohit Das     | rohit@example.com  | 9876543218   |
+|       10 | 2026-12-10  |      1200.00 | Processing |           10 | Pooja Nair    | pooja@example.com  | 9876543219   |
++----------+-------------+--------------+------------+--------------+---------------+--------------------+--------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Find orders that haven't been shipped using RIGHT JOIN
 mysql> SELECT o.*
     -> FROM Shipping s
     -> RIGHT JOIN Orders o ON s.order_ID = o.order_ID
     -> WHERE s.shipping_ID IS NULL OR s.shipping_status = 'Pending';
-+----------+--------------+-------------+--------------+---------+
-| order_ID | customers_ID | orders_date | total_amount | status  |
-+----------+--------------+-------------+--------------+---------+
-|       18 |           18 | 2026-12-12  |      1899.00 | Pending |
-|       20 |           20 | 2026-12-15  |       598.00 | Pending |
-+----------+--------------+-------------+--------------+---------+
-2 rows in set (0.00 sec)
+Empty set (0.00 sec)
 
 mysql>
-mysql> -- Show customers who have never placed an order using FULL OUTER JOIN
-mysql> -- (MySQL does not support FULL OUTER JOIN natively, so it is emulated with LEFT JOIN + UNION + RIGHT JOIN)
-mysql> SELECT c.customers_ID, c.name, c.email
+mysql> SELECT c.customers_ID, c.customer_name, c.email
     -> FROM Customers c
     -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID
     -> WHERE o.order_ID IS NULL
     -> UNION
-    -> SELECT c.customers_ID, c.name, c.email
+    -> SELECT c.customers_ID, c.customer_name, c.email
     -> FROM Customers c
     -> RIGHT JOIN Orders o ON c.customers_ID = o.customers_ID
     -> WHERE c.customers_ID IS NULL;
 Empty set (0.00 sec)
 
 mysql>
+mysql> -- 8. Subqueries
 mysql>
-mysql> -- ==========================================
-mysql> -- 8. Use Subqueries
-mysql> -- ==========================================
-mysql>
-mysql> -- Find orders placed by customers who registered after 2022
 mysql> SELECT *
     -> FROM Orders
     -> WHERE customers_ID IN (
-    ->     SELECT customers_ID
-    ->     FROM Customers
-    ->     WHERE YEAR(registration_date) > 2022
-    -> );
-+----------+--------------+-------------+--------------+-----------+
-| order_ID | customers_ID | orders_date | total_amount | status    |
-+----------+--------------+-------------+--------------+-----------+
-|        1 |            1 | 2026-10-10  |     74999.00 | Cancelled |
-|        2 |            2 | 2026-10-15  |    114900.00 | Delivered |
-|        3 |            3 | 2026-10-20  |     29990.00 | Cancelled |
-|        4 |            4 | 2026-10-25  |     41900.00 | Delivered |
-|        5 |            5 | 2026-11-01  |      2998.00 | Delivered |
-|        6 |            6 | 2026-11-05  |      4500.00 | Cancelled |
-|        7 |            7 | 2026-11-10  |      3299.00 | Delivered |
-|        8 |            8 | 2026-11-12  |      5499.00 | Delivered |
-|        9 |            9 | 2026-11-18  |      2598.00 | Shipped   |
-|       10 |           10 | 2026-11-22  |      8999.00 | Delivered |
-|       11 |           11 | 2026-11-25  |       700.00 | Cancelled |
-|       12 |           12 | 2026-11-28  |       850.00 | Delivered |
-|       13 |           13 | 2026-12-01  |      2499.00 | Shipped   |
-|       14 |           14 | 2026-12-03  |      1198.00 | Confirmed |
-|       15 |           15 | 2026-12-05  |       450.00 | Delivered |
-|       16 |           16 | 2026-12-08  |       999.00 | Shipped   |
-|       17 |           17 | 2026-12-10  |      1500.00 | Confirmed |
-|       18 |           18 | 2026-12-12  |      1899.00 | Pending   |
-|       19 |           19 | 2026-12-14  |       798.00 | Confirmed |
-|       20 |           20 | 2026-12-15  |       598.00 | Pending   |
-+----------+--------------+-------------+--------------+-----------+
-20 rows in set (0.00 sec)
+    ->     SELECT customers_ID FROM Customers
+    ->     WHERE YEAR(registration_date) > 2022);
++----------+--------------+-------------+--------------+------------+
+| order_ID | customers_ID | orders_date | total_amount | status     |
++----------+--------------+-------------+--------------+------------+
+|        1 |            1 | 2026-09-01  |     15000.00 | Delivered  |
+|        2 |            2 | 2026-09-05  |      1000.00 | Delivered  |
+|        3 |            3 | 2026-09-10  |       900.00 | Delivered  |
+|        4 |            4 | 2026-09-15  |     45000.00 | Delivered  |
+|        5 |            5 | 2026-10-01  |      3000.00 | Delivered  |
+|        6 |            6 | 2026-10-12  |      1600.00 | Delivered  |
+|        7 |            7 | 2026-11-02  |       900.00 | Delivered  |
+|        8 |            8 | 2026-11-20  |      2400.00 | Shipped    |
+|        9 |            9 | 2026-12-05  |      1400.00 | Shipped    |
+|       10 |           10 | 2026-12-10  |      1200.00 | Processing |
++----------+--------------+-------------+--------------+------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Identify the customer who has spent the most
-mysql> SELECT *
-    -> FROM Customers
+mysql> SELECT * FROM Customers
     -> WHERE customers_ID = (
-    ->     SELECT customers_ID
-    ->     FROM Orders
-    ->     WHERE status != 'Cancelled'
-    ->     GROUP BY customers_ID
-    ->     ORDER BY SUM(total_amount) DESC
-    ->     LIMIT 1
-    -> );
-+--------------+-------------+-------------------------+---------------+--------------------------------+-------------------+
-| customers_ID | name        | email                   | phone_number  | address                        | registration_date |
-+--------------+-------------+-------------------------+---------------+--------------------------------+-------------------+
-|            2 | Diya Sharma | diya.sharma@example.com | +919876543202 | 45 CG Road, Ahmedabad, Gujarat | 2025-11-05        |
-+--------------+-------------+-------------------------+---------------+--------------------------------+-------------------+
+    ->     SELECT customers_ID FROM Orders WHERE status != 'Cancelled'
+    ->     GROUP BY customers_ID ORDER BY SUM(total_amount) DESC LIMIT 1 );
++--------------+---------------+-------------------+--------------+---------+-------------------+
+| customers_ID | customer_name | email             | phone_number | address | registration_date |
++--------------+---------------+-------------------+--------------+---------+-------------------+
+|            4 | Sneha Joshi   | sneha@example.com | 9876543213   | Pune    | 2026-05-12        |
++--------------+---------------+-------------------+--------------+---------+-------------------+
 1 row in set (0.00 sec)
 
 mysql>
-mysql> -- Get products that have never been ordered
-mysql> SELECT *
-    -> FROM Products
+mysql> SELECT * FROM Products
     -> WHERE product_ID NOT IN (
-    ->     SELECT DISTINCT product_ID
-    ->     FROM Order_Items
-    -> );
+    ->     SELECT DISTINCT product_ID FROM Order_Items );
 Empty set (0.00 sec)
 
 mysql>
+mysql> -- 9. Time Functions
 mysql>
-mysql> -- ==========================================
-mysql> -- 9. Implement Date & Time Functions
-mysql> -- ==========================================
-mysql>
-mysql> -- Extract the month from orders_date to count orders per month
 mysql> SELECT MONTH(orders_date) AS order_month,
-    ->        MONTHNAME(orders_date) AS month_name,
-    ->        COUNT(order_ID) AS total_orders
-    -> FROM Orders
-    -> GROUP BY MONTH(orders_date), MONTHNAME(orders_date)
-    -> ORDER BY order_month;
+    -> MONTHNAME(orders_date) AS month_name, COUNT(order_ID) AS total_orders FROM Orders
+    -> GROUP BY MONTH(orders_date), MONTHNAME(orders_date) ORDER BY order_month;
 +-------------+------------+--------------+
 | order_month | month_name | total_orders |
 +-------------+------------+--------------+
-|          10 | October    |            4 |
-|          11 | November   |            8 |
-|          12 | December   |            8 |
+|           9 | September  |            4 |
+|          10 | October    |            2 |
+|          11 | November   |            2 |
+|          12 | December   |            2 |
 +-------------+------------+--------------+
-3 rows in set (0.00 sec)
+4 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Calculate the delivery time by finding the difference between shipping_date and delivery_date
 mysql> SELECT shipping_ID, order_ID, shipping_date, delivery_date,
-    ->        DATEDIFF(delivery_date, shipping_date) AS delivery_days
-    -> FROM Shipping;
-+-------------+----------+---------------+---------------+---------------+
-| shipping_ID | order_ID | shipping_date | delivery_date | delivery_days |
-+-------------+----------+---------------+---------------+---------------+
-|           1 |        1 | 2026-10-11    | 2026-10-14    |             3 |
-|           2 |        2 | 2026-10-16    | 2026-10-19    |             3 |
-|           3 |        3 | 2026-10-21    | 2026-10-24    |             3 |
-|           4 |        4 | 2026-10-26    | 2026-10-29    |             3 |
-|           5 |        5 | 2026-11-02    | 2026-11-05    |             3 |
-|           6 |        6 | 2026-11-06    | 2026-11-09    |             3 |
-|           7 |        7 | 2026-11-11    | 2026-11-14    |             3 |
-|           8 |        8 | 2026-11-13    | 2026-11-16    |             3 |
-|           9 |        9 | 2026-11-19    | 2026-11-23    |             4 |
-|          10 |       10 | 2026-11-23    | 2026-11-26    |             3 |
-|          11 |       11 | 2026-11-26    | 2026-11-29    |             3 |
-|          12 |       12 | 2026-11-29    | 2026-12-02    |             3 |
-|          13 |       13 | 2026-12-02    | 2026-12-06    |             4 |
-|          14 |       14 | 2026-12-04    | 2026-12-08    |             4 |
-|          15 |       15 | 2026-12-06    | 2026-12-09    |             3 |
-|          16 |       16 | 2026-12-09    | 2026-12-13    |             4 |
-|          17 |       17 | 2026-12-11    | 2026-12-15    |             4 |
-|          18 |       18 | 2026-12-13    | 2026-12-18    |             5 |
-|          19 |       19 | 2026-12-15    | 2026-12-19    |             4 |
-|          20 |       20 | 2026-12-16    | 2026-12-20    |             4 |
-+-------------+----------+---------------+---------------+---------------+
-20 rows in set (0.00 sec)
+    -> DATEDIFF(delivery_date, shipping_date) AS delivery_day FROM Shipping;
++-------------+----------+---------------+---------------+--------------+
+| shipping_ID | order_ID | shipping_date | delivery_date | delivery_day |
++-------------+----------+---------------+---------------+--------------+
+|           1 |        1 | 2026-09-02    | 2026-09-05    |            3 |
+|           2 |        2 | 2026-09-06    | 2026-09-09    |            3 |
+|           3 |        3 | 2026-09-11    | 2026-09-14    |            3 |
+|           4 |        4 | 2026-09-16    | 2026-09-20    |            4 |
+|           5 |        5 | 2026-10-02    | 2026-10-05    |            3 |
+|           6 |        6 | 2026-10-13    | 2026-10-16    |            3 |
+|           7 |        7 | 2026-11-03    | 2026-11-06    |            3 |
+|           8 |        8 | 2026-11-21    | 2026-12-18    |           27 |
+|           9 |        9 | 2026-12-06    | 2026-12-20    |           14 |
+|          10 |       10 | 2026-12-11    | 2026-12-22    |           11 |
++-------------+----------+---------------+---------------+--------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Format orders_date as DD-MM-YYYY
-mysql> SELECT order_ID,
-    ->        DATE_FORMAT(orders_date, '%d-%m-%Y') AS formatted_order_date,
-    ->        total_amount,
-    ->        status
-    -> FROM Orders;
-+----------+----------------------+--------------+-----------+
-| order_ID | formatted_order_date | total_amount | status    |
-+----------+----------------------+--------------+-----------+
-|        1 | 10-10-2026           |     74999.00 | Cancelled |
-|        2 | 15-10-2026           |    114900.00 | Delivered |
-|        3 | 20-10-2026           |     29990.00 | Cancelled |
-|        4 | 25-10-2026           |     41900.00 | Delivered |
-|        5 | 01-11-2026           |      2998.00 | Delivered |
-|        6 | 05-11-2026           |      4500.00 | Cancelled |
-|        7 | 10-11-2026           |      3299.00 | Delivered |
-|        8 | 12-11-2026           |      5499.00 | Delivered |
-|        9 | 18-11-2026           |      2598.00 | Shipped   |
-|       10 | 22-11-2026           |      8999.00 | Delivered |
-|       11 | 25-11-2026           |       700.00 | Cancelled |
-|       12 | 28-11-2026           |       850.00 | Delivered |
-|       13 | 01-12-2026           |      2499.00 | Shipped   |
-|       14 | 03-12-2026           |      1198.00 | Confirmed |
-|       15 | 05-12-2026           |       450.00 | Delivered |
-|       16 | 08-12-2026           |       999.00 | Shipped   |
-|       17 | 10-12-2026           |      1500.00 | Confirmed |
-|       18 | 12-12-2026           |      1899.00 | Pending   |
-|       19 | 14-12-2026           |       798.00 | Confirmed |
-|       20 | 15-12-2026           |       598.00 | Pending   |
-+----------+----------------------+--------------+-----------+
-20 rows in set (0.00 sec)
+mysql> SELECT order_ID, DATE_FORMAT(orders_date, '%d-%m-%Y')
+    -> AS formatted_order_date, total_amount, status FROM Orders;
++----------+----------------------+--------------+------------+
+| order_ID | formatted_order_date | total_amount | status     |
++----------+----------------------+--------------+------------+
+|        1 | 01-09-2026           |     15000.00 | Delivered  |
+|        2 | 05-09-2026           |      1000.00 | Delivered  |
+|        3 | 10-09-2026           |       900.00 | Delivered  |
+|        4 | 15-09-2026           |     45000.00 | Delivered  |
+|        5 | 01-10-2026           |      3000.00 | Delivered  |
+|        6 | 12-10-2026           |      1600.00 | Delivered  |
+|        7 | 02-11-2026           |       900.00 | Delivered  |
+|        8 | 20-11-2026           |      2400.00 | Shipped    |
+|        9 | 05-12-2026           |      1400.00 | Shipped    |
+|       10 | 10-12-2026           |      1200.00 | Processing |
++----------+----------------------+--------------+------------+
+10 rows in set (0.00 sec)
 
 mysql>
+mysql> -- 10. Manipulation Function
 mysql>
-mysql> -- ==========================================
-mysql> -- 10. Use String Manipulation Functions
-mysql> -- ==========================================
-mysql>
-mysql> -- Convert all product names to uppercase
-mysql> SELECT product_ID, UPPER(name) AS uppercase_product_name
-    -> FROM Products;
-+------------+--------------------------+
-| product_ID | uppercase_product_name   |
-+------------+--------------------------+
-|          1 | GALAXY S24               |
-|          2 | MACBOOK AIR M3           |
-|          3 | SONY WH-1000XM5          |
-|          4 | APPLE WATCH SERIES 9     |
-|          5 | COTTON FORMAL SHIRT      |
-|          6 | SILK SAREE               |
-|          7 | RUNNING SHOES            |
-|          8 | AIR FRYER 4L             |
-|          9 | CERAMIC VASE SET         |
-|         10 | ERGONOMIC OFFICE CHAIR   |
-|         11 | THE ALCHEMIST            |
-|         12 | DATABASE SYSTEM CONCEPTS |
-|         13 | ADJUSTABLE DUMBBELL SET  |
-|         14 | VITAMIN C SERUM          |
-|         15 | ARGAN OIL SHAMPOO        |
-|         16 | WOODEN CHESS BOARD       |
-|         17 | FOUNTAIN PEN SET         |
-|         18 | CAR VACUUM CLEANER       |
-|         19 | DOG CHEW TOY             |
-|         20 | ORGANIC GREEN TEA        |
-+------------+--------------------------+
-20 rows in set (0.00 sec)
+mysql> SELECT product_ID, UPPER(name) AS uppercase_product_name FROM Products;
++------------+------------------------+
+| product_ID | uppercase_product_name |
++------------+------------------------+
+|          1 | SMARTPHONE             |
+|          2 | LAPTOP                 |
+|          3 | T-SHIRT                |
+|          4 | JEANS                  |
+|          5 | NOVEL BOOK             |
+|          6 | MIXER GRINDER          |
+|          7 | FOOTBALL               |
+|          8 | FACE CREAM             |
+|          9 | TOY CAR                |
+|         10 | RICE 5KG               |
++------------+------------------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT customers_ID, TRIM(customer_name) AS trimmed_name FROM Customers;
++--------------+--------------+
+| customers_ID | trimmed_name |
++--------------+--------------+
+|            1 | Rahul Sharma |
+|            2 | Priya Patel  |
+|            3 | Amit Verma   |
+|            4 | Sneha Joshi  |
+|            5 | Karan Singh  |
+|            6 | Neha Gupta   |
+|            7 | Vikas Yadav  |
+|            8 | Anjali Mehta |
+|            9 | Rohit Das    |
+|           10 | Pooja Nair   |
++--------------+--------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT customers_ID, customer_name,
+    ->        COALESCE(NULLIF(TRIM(email), ''), 'Not Provided') AS email FROM Customers;
++--------------+---------------+--------------------+
+| customers_ID | customer_name | email              |
++--------------+---------------+--------------------+
+|            1 | Rahul Sharma  | rahul@example.com  |
+|            2 | Priya Patel   | priya@example.com  |
+|            3 | Amit Verma    | amit@example.com   |
+|            4 | Sneha Joshi   | sneha@example.com  |
+|            5 | Karan Singh   | karan@example.com  |
+|            6 | Neha Gupta    | neha@example.com   |
+|            7 | Vikas Yadav   | vikas@example.com  |
+|            8 | Anjali Mehta  | anjali@example.com |
+|            9 | Rohit Das     | rohit@example.com  |
+|           10 | Pooja Nair    | pooja@example.com  |
++--------------+---------------+--------------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql> -- Trim whitespace from customer names
-mysql> SELECT customers_ID, TRIM(name) AS trimmed_name
-    -> FROM Customers;
-+--------------+-----------------+
-| customers_ID | trimmed_name    |
-+--------------+-----------------+
-|            1 | Aarav Patel     |
-|            2 | Diya Sharma     |
-|            3 | Rohan Verma     |
-|            4 | Ananya Nair     |
-|            5 | Kabir Singh     |
-|            6 | Meera Joshi     |
-|            7 | Vikram Mehta    |
-|            8 | Priya Iyer      |
-|            9 | Arjun Reddy     |
-|           10 | Sneha Kulkarni  |
-|           11 | Devansh Shah    |
-|           12 | Kavya Menon     |
-|           13 | Aditya Rao      |
-|           14 | Neha Gupta      |
-|           15 | Siddharth Jain  |
-|           16 | Pooja Desai     |
-|           17 | Manish Tiwari   |
-|           18 | Riya Chatterjee |
-|           19 | Karan Malhotra  |
-|           20 | Nandini Bose    |
-+--------------+-----------------+
-20 rows in set (0.00 sec)
-
+mysql> -- 11. Window function
 mysql>
-mysql> -- Replace missing email values with "Not Provided"
-mysql> SELECT customers_ID, name, COALESCE(NULLIF(TRIM(email), ''), 'Not Provided') AS email
-    -> FROM Customers;
-+--------------+-----------------+--------------------------+
-| customers_ID | name            | email                    |
-+--------------+-----------------+--------------------------+
-|            1 | Aarav Patel     | aarav.patel@example.com  |
-|            2 | Diya Sharma     | diya.sharma@example.com  |
-|            3 | Rohan Verma     | rohan.verma@example.com  |
-|            4 | Ananya Nair     | ananya.nair@example.com  |
-|            5 | Kabir Singh     | kabir.singh@example.com  |
-|            6 | Meera Joshi     | meera.joshi@example.com  |
-|            7 | Vikram Mehta    | vikram.mehta@example.com |
-|            8 | Priya Iyer      | priya.iyer@example.com   |
-|            9 | Arjun Reddy     | arjun.reddy@example.com  |
-|           10 | Sneha Kulkarni  | sneha.k@example.com      |
-|           11 | Devansh Shah    | devansh.shah@example.com |
-|           12 | Kavya Menon     | kavya.menon@example.com  |
-|           13 | Aditya Rao      | aditya.rao@example.com   |
-|           14 | Neha Gupta      | neha.gupta@example.com   |
-|           15 | Siddharth Jain  | sid.jain@example.com     |
-|           16 | Pooja Desai     | pooja.desai@example.com  |
-|           17 | Manish Tiwari   | manish.t@example.com     |
-|           18 | Riya Chatterjee | riya.c@example.com       |
-|           19 | Karan Malhotra  | karan.m@example.com      |
-|           20 | Nandini Bose    | nandini.b@example.com    |
-+--------------+-----------------+--------------------------+
-20 rows in set (0.00 sec)
-
-mysql>
-mysql>
-mysql> -- ==========================================
-mysql> -- 11. Implement Window Functions (Visible Bullet)
-mysql> -- ==========================================
-mysql>
-mysql> -- Rank customers based on total spending
 mysql> SELECT c.customers_ID,
-    ->        c.name,
-    ->        COALESCE(SUM(o.total_amount), 0) AS total_spent,
-    ->        RANK() OVER (ORDER BY COALESCE(SUM(o.total_amount), 0) DESC) AS spending_rank
+    ->        c.customer_name,
+    ->        SUM(o.total_amount) AS total_spent,
+    ->        RANK() OVER (ORDER BY SUM(o.total_amount) DESC) AS spending_rank
     -> FROM Customers c
-    -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID AND o.status != 'Cancelled'
-    -> GROUP BY c.customers_ID, c.name;
-+--------------+-----------------+-------------+---------------+
-| customers_ID | name            | total_spent | spending_rank |
-+--------------+-----------------+-------------+---------------+
-|            2 | Diya Sharma     |   114900.00 |             1 |
-|            4 | Ananya Nair     |    41900.00 |             2 |
-|           10 | Sneha Kulkarni  |     8999.00 |             3 |
-|            8 | Priya Iyer      |     5499.00 |             4 |
-|            7 | Vikram Mehta    |     3299.00 |             5 |
-|            5 | Kabir Singh     |     2998.00 |             6 |
-|            9 | Arjun Reddy     |     2598.00 |             7 |
-|           13 | Aditya Rao      |     2499.00 |             8 |
-|           18 | Riya Chatterjee |     1899.00 |             9 |
-|           17 | Manish Tiwari   |     1500.00 |            10 |
-|           14 | Neha Gupta      |     1198.00 |            11 |
-|           16 | Pooja Desai     |      999.00 |            12 |
-|           12 | Kavya Menon     |      850.00 |            13 |
-|           19 | Karan Malhotra  |      798.00 |            14 |
-|           20 | Nandini Bose    |      598.00 |            15 |
-|           15 | Siddharth Jain  |      450.00 |            16 |
-|            1 | Aarav Patel     |        0.00 |            17 |
-|            3 | Rohan Verma     |        0.00 |            17 |
-|            6 | Meera Joshi     |        0.00 |            17 |
-|           11 | Devansh Shah    |        0.00 |            17 |
-+--------------+-----------------+-------------+---------------+
-20 rows in set (0.00 sec)
+    -> JOIN Orders o ON c.customers_ID = o.customers_ID
+    -> GROUP BY c.customers_ID, c.customer_name;
++--------------+---------------+-------------+---------------+
+| customers_ID | customer_name | total_spent | spending_rank |
++--------------+---------------+-------------+---------------+
+|            4 | Sneha Joshi   |    45000.00 |             1 |
+|            1 | Rahul Sharma  |    15000.00 |             2 |
+|            5 | Karan Singh   |     3000.00 |             3 |
+|            8 | Anjali Mehta  |     2400.00 |             4 |
+|            6 | Neha Gupta    |     1600.00 |             5 |
+|            9 | Rohit Das     |     1400.00 |             6 |
+|           10 | Pooja Nair    |     1200.00 |             7 |
+|            2 | Priya Patel   |     1000.00 |             8 |
+|            3 | Amit Verma    |      900.00 |             9 |
+|            7 | Vikas Yadav   |      900.00 |             9 |
++--------------+---------------+-------------+---------------+
+10 rows in set (0.00 sec)
 
 mysql>
+mysql> SELECT month,
+    ->        monthly_revenue,
+    ->        SUM(monthly_revenue) OVER (ORDER BY month) AS cumulative_revenue
+    -> FROM (
+    ->     SELECT DATE_FORMAT(orders_date, '%Y-%m') AS month,
+    ->            SUM(total_amount) AS monthly_revenue
+    ->     FROM Orders
+    ->     GROUP BY DATE_FORMAT(orders_date, '%Y-%m')
+    -> ) AS monthly;
++---------+-----------------+--------------------+
+| month   | monthly_revenue | cumulative_revenue |
++---------+-----------------+--------------------+
+| 2026-09 |        61900.00 |           61900.00 |
+| 2026-10 |         4600.00 |           66500.00 |
+| 2026-11 |         3300.00 |           69800.00 |
+| 2026-12 |         2600.00 |           72400.00 |
++---------+-----------------+--------------------+
+4 rows in set (0.00 sec)
+
 mysql>
+mysql> SELECT order_ID,
+    ->        orders_date,
+    ->        total_amount,
+    ->        COUNT(*) OVER (ORDER BY orders_date, order_ID) AS running_order_count,
+    ->        SUM(total_amount) OVER (ORDER BY orders_date, order_ID) AS running_amount
+    -> FROM Orders;
++----------+-------------+--------------+---------------------+----------------+
+| order_ID | orders_date | total_amount | running_order_count | running_amount |
++----------+-------------+--------------+---------------------+----------------+
+|        1 | 2026-09-01  |     15000.00 |                   1 |       15000.00 |
+|        2 | 2026-09-05  |      1000.00 |                   2 |       16000.00 |
+|        3 | 2026-09-10  |       900.00 |                   3 |       16900.00 |
+|        4 | 2026-09-15  |     45000.00 |                   4 |       61900.00 |
+|        5 | 2026-10-01  |      3000.00 |                   5 |       64900.00 |
+|        6 | 2026-10-12  |      1600.00 |                   6 |       66500.00 |
+|        7 | 2026-11-02  |       900.00 |                   7 |       67400.00 |
+|        8 | 2026-11-20  |      2400.00 |                   8 |       69800.00 |
+|        9 | 2026-12-05  |      1400.00 |                   9 |       71200.00 |
+|       10 | 2026-12-10  |      1200.00 |                  10 |       72400.00 |
++----------+-------------+--------------+---------------------+----------------+
+10 rows in set (0.00 sec)
+
 mysql>
-mysql> -- ==========================================
-mysql> -- 12. Apply SQL CASE Expressions
-mysql> -- ==========================================
+mysql> -- 12. CASE Expressions
 mysql>
-mysql> -- Assign a Loyalty_Status to customers based on total spending
 mysql> SELECT c.customers_ID,
-    ->        c.name,
+    ->        c.customer_name,
     ->        COALESCE(SUM(o.total_amount), 0) AS total_spent,
     ->        CASE
     ->            WHEN COALESCE(SUM(o.total_amount), 0) > 50000 THEN 'Gold'
@@ -965,84 +664,49 @@ mysql> SELECT c.customers_ID,
     ->        END AS Loyalty_Status
     -> FROM Customers c
     -> LEFT JOIN Orders o ON c.customers_ID = o.customers_ID
-    ->                   AND o.status != 'Cancelled'
-    -> GROUP BY c.customers_ID, c.name
-    -> ORDER BY total_spent DESC;
-+--------------+-----------------+-------------+----------------+
-| customers_ID | name            | total_spent | Loyalty_Status |
-+--------------+-----------------+-------------+----------------+
-|            2 | Diya Sharma     |   114900.00 | Gold           |
-|            4 | Ananya Nair     |    41900.00 | Silver         |
-|           10 | Sneha Kulkarni  |     8999.00 | Bronze         |
-|            8 | Priya Iyer      |     5499.00 | Bronze         |
-|            7 | Vikram Mehta    |     3299.00 | Bronze         |
-|            5 | Kabir Singh     |     2998.00 | Bronze         |
-|            9 | Arjun Reddy     |     2598.00 | Bronze         |
-|           13 | Aditya Rao      |     2499.00 | Bronze         |
-|           18 | Riya Chatterjee |     1899.00 | Bronze         |
-|           17 | Manish Tiwari   |     1500.00 | Bronze         |
-|           14 | Neha Gupta      |     1198.00 | Bronze         |
-|           16 | Pooja Desai     |      999.00 | Bronze         |
-|           12 | Kavya Menon     |      850.00 | Bronze         |
-|           19 | Karan Malhotra  |      798.00 | Bronze         |
-|           20 | Nandini Bose    |      598.00 | Bronze         |
-|           15 | Siddharth Jain  |      450.00 | Bronze         |
-|            1 | Aarav Patel     |        0.00 | Bronze         |
-|            3 | Rohan Verma     |        0.00 | Bronze         |
-|            6 | Meera Joshi     |        0.00 | Bronze         |
-|           11 | Devansh Shah    |        0.00 | Bronze         |
-+--------------+-----------------+-------------+----------------+
-20 rows in set (0.00 sec)
+    -> GROUP BY c.customers_ID, c.customer_name;
++--------------+---------------+-------------+----------------+
+| customers_ID | customer_name | total_spent | Loyalty_Status |
++--------------+---------------+-------------+----------------+
+|            1 | Rahul Sharma  |    15000.00 | Bronze         |
+|            2 | Priya Patel   |     1000.00 | Bronze         |
+|            3 | Amit Verma    |      900.00 | Bronze         |
+|            4 | Sneha Joshi   |    45000.00 | Silver         |
+|            5 | Karan Singh   |     3000.00 | Bronze         |
+|            6 | Neha Gupta    |     1600.00 | Bronze         |
+|            7 | Vikas Yadav   |      900.00 | Bronze         |
+|            8 | Anjali Mehta  |     2400.00 | Bronze         |
+|            9 | Rohit Das     |     1400.00 | Bronze         |
+|           10 | Pooja Nair    |     1200.00 | Bronze         |
++--------------+---------------+-------------+----------------+
+10 rows in set (0.00 sec)
 
 mysql>
-mysql>
-mysql> -- Categorize products based on total units sold
 mysql> SELECT p.product_ID,
-    ->        p.name AS product_name,
-    ->        COALESCE(SUM(oi.quantity), 0) AS total_units_sold,
+    ->        p.name,
+    ->        COALESCE(SUM(oi.quantity), 0) AS units_sold,
     ->        CASE
     ->            WHEN COALESCE(SUM(oi.quantity), 0) > 500 THEN 'Best Seller'
     ->            WHEN COALESCE(SUM(oi.quantity), 0) BETWEEN 200 AND 500 THEN 'Popular'
     ->            ELSE 'Regular'
-    ->        END AS product_category
+    ->        END AS Product_Category
     -> FROM Products p
     -> LEFT JOIN Order_Items oi ON p.product_ID = oi.product_ID
-    -> LEFT JOIN Orders o ON oi.order_ID = o.order_ID
-    ->                   AND o.status != 'Cancelled'
-    -> GROUP BY p.product_ID, p.name
-    -> ORDER BY total_units_sold DESC;
-+------------+--------------------------+------------------+------------------+
-| product_ID | product_name             | total_units_sold | product_category |
-+------------+--------------------------+------------------+------------------+
-|          5 | Cotton Formal Shirt      |                2 | Regular          |
-|          9 | Ceramic Vase Set         |                2 | Regular          |
-|         11 | The Alchemist            |                2 | Regular          |
-|         14 | Vitamin C Serum          |                2 | Regular          |
-|         17 | Fountain Pen Set         |                2 | Regular          |
-|         19 | Dog Chew Toy             |                2 | Regular          |
-|         20 | Organic Green Tea        |                2 | Regular          |
-|          1 | Galaxy S24               |                1 | Regular          |
-|          2 | MacBook Air M3           |                1 | Regular          |
-|          3 | Sony WH-1000XM5          |                1 | Regular          |
-|          4 | Apple Watch Series 9     |                1 | Regular          |
-|          6 | Silk Saree               |                1 | Regular          |
-|          7 | Running Shoes            |                1 | Regular          |
-|          8 | Air Fryer 4L             |                1 | Regular          |
-|         10 | Ergonomic Office Chair   |                1 | Regular          |
-|         12 | Database System Concepts |                1 | Regular          |
-|         13 | Adjustable Dumbbell Set  |                1 | Regular          |
-|         15 | Argan Oil Shampoo        |                1 | Regular          |
-|         16 | Wooden Chess Board       |                1 | Regular          |
-|         18 | Car Vacuum Cleaner       |                1 | Regular          |
-+------------+--------------------------+------------------+------------------+
-20 rows in set (0.00 sec)
+    -> GROUP BY p.product_ID, p.name;
++------------+---------------+------------+------------------+
+| product_ID | name          | units_sold | Product_Category |
++------------+---------------+------------+------------------+
+|          1 | Smartphone    |          1 | Regular          |
+|          2 | Laptop        |          1 | Regular          |
+|          3 | T-Shirt       |          2 | Regular          |
+|          4 | Jeans         |          2 | Regular          |
+|          5 | Novel Book    |          3 | Regular          |
+|          6 | Mixer Grinder |          1 | Regular          |
+|          7 | Football      |          2 | Regular          |
+|          8 | Face Cream    |          2 | Regular          |
+|          9 | Toy Car       |          4 | Regular          |
+|         10 | Rice 5kg      |          3 | Regular          |
++------------+---------------+------------+------------------+
+10 rows in set (0.00 sec)
 
-
- 
-
-
-GROUP BY p.product_ID, p.name
-ORDER BY total_units_sold DESC;
-
-
-
+mysql>
